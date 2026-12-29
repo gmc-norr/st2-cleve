@@ -89,13 +89,17 @@ class IlluminaDirectorySensor(PollingSensor):
     def registered_paths(self) -> Optional[Set[str]]:
         paths = set()
         url = f"{self.config['base_url']}/api/runs"
-        res = requests.get(
-            url,
-            params={
-                "page_size": 0,
-            },
-            verify="/etc/ssl/certs/ca-certificates.crt",
-        )
+        try:
+            res = requests.get(
+                url,
+                params={
+                    "page_size": 0,
+                },
+                verify="/etc/ssl/certs/ca-certificates.crt",
+            )
+        except requests.ConnectionError as e:
+            LOG.error(f"connection error when trying to reach Cleve: error={e}")
+            return None
         if res.status_code != 200:
             LOG.error(
                 f"failed to get runs from cleve status={res.status_code} response={res.text}"
